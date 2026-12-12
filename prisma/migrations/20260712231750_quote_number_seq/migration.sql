@@ -1,0 +1,1 @@
+CREATE SEQUENCE "Quote_number_seq" START 1001;

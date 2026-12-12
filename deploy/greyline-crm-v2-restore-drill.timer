@@ -1,0 +1,10 @@
+[Unit]
+Description=Run the Greyline CRM v2 backup restore drill weekly
+
+[Timer]
+OnCalendar=Sun 04:00:00
+Persistent=true
+Unit=greyline-crm-v2-restore-drill.service
+
+[Install]
+WantedBy=timers.target

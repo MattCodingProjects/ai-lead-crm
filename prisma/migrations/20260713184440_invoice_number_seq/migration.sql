@@ -1,0 +1,1 @@
+CREATE SEQUENCE "Invoice_number_seq" START 1001;

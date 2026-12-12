@@ -1,0 +1,10 @@
+[Unit]
+Description=Run the Greyline CRM v2 Meta lead poll every 5 minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+Unit=greyline-crm-v2-meta-poll.service
+
+[Install]
+WantedBy=timers.target

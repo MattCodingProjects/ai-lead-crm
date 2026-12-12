@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: greyline-crm-v2-pg
+    ports:
+      # Host port 6544: outside the Windows Hyper-V/WSL reserved ranges (5424-5923),
+      # unlike the old 5433 which Windows reserves and refuses to bind on some hosts.
+      - "6544:5432"
+    environment:
+      POSTGRES_USER: greyline
+      POSTGRES_PASSWORD: dev
+      POSTGRES_DB: greyline_crm_v2
+    volumes:
+      - greyline_crm_v2_pgdata:/var/lib/postgresql/data
+volumes:
+  greyline_crm_v2_pgdata:

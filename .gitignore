@@ -1,0 +1,10 @@
+node_modules/
+.next/
+.env
+.env.local
+*.tsbuildinfo
+.superpowers/
+
+# session/runtime artifacts
+.claude/
+.playwright-mcp/

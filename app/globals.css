@@ -1,0 +1,26 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --navy-900: #0d1b2a;
+  --navy-700: #1e3a5f;
+  --navy-600: #1f4569;
+  --blue-600: #006cb7;
+  --blue-500: #4a90d9;
+  --bar-100: #bfdbfe;
+  --bar-050: #e6f0fb;
+  --page: #ebebee;
+  --ink: #1d1d1f;
+  --border: rgba(0, 0, 0, 0.09);
+  --good: #28a745;
+  --warn: #d97706;
+  --bad: #dc2626;
+  --meta: #0866ff;
+  --wa: #1da851;
+}
+
+body {
+  background: #ebebee;
+  color: #1d1d1f;
+}

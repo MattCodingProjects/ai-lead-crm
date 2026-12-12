@@ -1,0 +1,204 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+}
+
+enum LeadSource {
+  meta
+  website
+  whatsapp
+  referral
+  google
+}
+
+enum LeadStatus {
+  new
+  reviewing
+  ai_replied
+  qualified
+  quoted
+  disqualified
+}
+
+model Lead {
+  id            String     @id @default(cuid())
+  name          String
+  company       String?
+  email         String?
+  phone         String?
+  teamSize      String?
+  source        LeadSource
+  campaign      String?
+  gclid         String?
+  message       String
+  score         Int?
+  status        LeadStatus @default(new)
+  metaLeadgenId String?    @unique
+  clientId      String?
+  client        Client?    @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  replies       AgentReply[]
+  quotes        Quote[]
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  @@index([status])
+  @@index([createdAt])
+}
+
+enum ClientTier {
+  core
+  secure
+}
+
+enum ClientStage {
+  current
+  future
+  potential
+}
+
+model Client {
+  id         String      @id @default(cuid())
+  name       String
+  contact    String
+  email      String?
+  phone      String?
+  users      Int         @default(1)
+  tier       ClientTier  @default(core)
+  mrr        Decimal     @default(0) @db.Decimal(12, 2)
+  stage      ClientStage @default(potential)
+  healthPct  Int?
+  nextAction String?
+  sinceLabel String?
+  leads      Lead[]
+  quotes     Quote[]
+  invoices   Invoice[]
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+  @@index([stage])
+}
+
+model Quote {
+  id             String   @id @default(cuid())
+  number         String   @unique
+  leadId         String?
+  lead           Lead?    @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  clientId       String?
+  client         Client?  @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  company        String
+  contact        String
+  email          String?
+  users          Int
+  durationMonths Int      @default(1)
+  services       Json
+  subtotal       Decimal  @db.Decimal(12, 2)
+  vat            Decimal  @db.Decimal(12, 2)
+  total          Decimal  @db.Decimal(12, 2)
+  status         String   @default("draft")
+  invoice        Invoice?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model Invoice {
+  id        String   @id @default(cuid())
+  number    String   @unique
+  clientId  String?
+  client    Client?  @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  quoteId   String?  @unique
+  quote     Quote?   @relation(fields: [quoteId], references: [id], onDelete: SetNull)
+  company   String
+  contact   String
+  email     String?
+  lineItems Json
+  subtotal  Decimal  @db.Decimal(12, 2)
+  vat       Decimal  @db.Decimal(12, 2)
+  total     Decimal  @db.Decimal(12, 2)
+  status    String   @default("draft")
+  issuedAt  DateTime
+  dueAt     DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+enum ReplyChannel {
+  email
+  whatsapp
+}
+
+enum ReplyState {
+  auto_sent
+  awaiting_approval
+  approved
+  edited
+  rejected
+  sent_externally
+}
+
+model AgentReply {
+  id         String      @id @default(cuid())
+  leadId     String
+  lead       Lead        @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  channel    ReplyChannel
+  draftText  String
+  finalText  String?
+  confidence Int
+  state      ReplyState
+  model      String
+  sentAt     DateTime?
+  createdAt  DateTime    @default(now())
+  @@index([state])
+}
+
+model AgentSettings {
+  id              String   @id @default("settings")
+  thresholdPct    Int      @default(85)
+  channelWhatsapp Boolean  @default(true)
+  channelMeta     Boolean  @default(true)
+  channelWebsite  Boolean  @default(true)
+  channelEmail    Boolean  @default(true)
+  channelGoogle   Boolean  @default(true)
+  updatedAt       DateTime @updatedAt
+}
+
+model ReplySettings {
+  id            String   @id @default("reply-settings")
+  signature     String   @default("Greyline Group · Managed IT, Cape Town · example.com")
+  subject       String   @default("Re: your enquiry — Greyline Group")
+  agentGuidance String   @default("")
+  serviceIntros Json     @default("{}")
+  updatedAt     DateTime @updatedAt
+}
+
+model IntegrationToken {
+  id                String    @id @default(cuid())
+  name              String    @unique
+  tokenHash         String    @unique
+  previousTokenHash String?
+  rotatedAt         DateTime?
+  revokedAt         DateTime?
+  lastUsedAt        DateTime?
+  createdAt         DateTime  @default(now())
+}
+
+model ActivityLog {
+  id        String   @id @default(cuid())
+  kind      String
+  summary   String
+  refType   String?
+  refId     String?
+  actor     String
+  createdAt DateTime @default(now())
+  @@index([createdAt])
+}

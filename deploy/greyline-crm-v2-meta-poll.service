@@ -1,0 +1,16 @@
+[Unit]
+Description=Greyline CRM v2 — poll Meta lead ads (fallback for missed webhook deliveries)
+After=network.target postgresql.service
+
+[Service]
+Type=oneshot
+User=greyline
+# Repo root (matches greyline-crm-v2-restore-drill.service), not .next/standalone: `npm run
+# meta:poll` needs package.json + devDependencies (tsx), which `npm ci` installs here per
+# deploy.sh. greyline-crm-v2.service's WorkingDirectory=.next/standalone is specific to the
+# built Next.js server and doesn't have that.
+WorkingDirectory=/opt/greyline-crm-v2
+EnvironmentFile=/etc/greyline-crm-v2/env
+# /usr/bin/npm — verify this path on the box before enabling (RUNBOOK-v2 §7); if npm lives
+# elsewhere (e.g. via nvm), update ExecStart to match or the unit will fail with 203/EXEC.
+ExecStart=/usr/bin/npm run meta:poll

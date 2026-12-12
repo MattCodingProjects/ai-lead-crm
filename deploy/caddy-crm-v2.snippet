@@ -1,0 +1,42 @@
+# Greyline CRM v2 — Caddy site block (cutover on the existing Monitor/PSR/v1-CRM box).
+#
+# This is NOT a new site block: crm.example.com already exists in
+# /etc/caddy/Caddyfile (added when v1 CRM went live) and reverse_proxy's to v1 on
+# 127.0.0.1:3002. The cutover REPOINTS that existing block to v2's port — same
+# hostname, same origin cert, only the reverse_proxy target changes. Do not append a
+# second crm.example.com block; Caddy will refuse to start with a duplicate site.
+#
+# Procedure (RUNBOOK-v2 §4):
+#   1. cp /etc/caddy/Caddyfile /etc/caddy/Caddyfile.bak.$(date +%s)
+#   2. Open /etc/caddy/Caddyfile, find the existing `crm.example.com { ... }` block,
+#      and replace its `reverse_proxy 127.0.0.1:3002` line with `reverse_proxy 127.0.0.1:3003`.
+#      Everything else in the block (the tls line, encode, request_body, and the deliberate
+#      absence of `import secure_headers`) stays exactly as-is — copied below for reference,
+#      showing the block as it should read AFTER the repoint:
+#
+# crm.example.com {
+# 	tls /etc/caddy/origin/crm.crt /etc/caddy/origin/crm.key
+# 	encode zstd gzip
+# 	# Larger uploads (matches the old nginx client_max_body_size 25m).
+# 	request_body {
+# 		max_size 25MB
+# 	}
+# 	# NOTE: we deliberately do NOT `import secure_headers` here — the CRM app sets
+# 	# its own security headers + CSP (M6 hardening), so importing the snippet would
+# 	# duplicate HSTS/X-Frame-Options/etc. reverse_proxy auto-sets Host /
+# 	# X-Forwarded-For / X-Forwarded-Proto and upgrades WebSocket connections.
+# 	reverse_proxy 127.0.0.1:3003
+# }
+#
+#   3. caddy validate --config /etc/caddy/Caddyfile     # sanity-check BEFORE reloading
+#   4. systemctl reload caddy
+#   5. journalctl -u caddy -n 20 --no-pager
+#   6. curl -sI https://crm.example.com/login | head -1     # expect 200, served by v2
+#
+# The existing Cloudflare Origin cert (/etc/caddy/origin/crm.crt + crm.key) already serves
+# crm.example.com for v1 today. Whether it's scoped to that single host or to
+# *.example.com as a wildcard doesn't matter for this cutover — either way it covers
+# the same hostname v2 is taking over, so no new cert is needed.
+#
+# Rollback (RUNBOOK-v2 §11): reverse step 2 — put reverse_proxy back to 127.0.0.1:3002,
+# validate, reload, and `systemctl start greyline-crm` (v1) if it was already stopped.

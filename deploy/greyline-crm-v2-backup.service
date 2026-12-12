@@ -1,0 +1,7 @@
+[Unit]
+Description=Greyline CRM v2 nightly backup
+
+[Service]
+Type=oneshot
+User=greyline
+ExecStart=/usr/bin/bash /opt/greyline-crm-v2/deploy/backup.sh
