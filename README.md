@@ -1,4 +1,4 @@
-# Greyline CRM v2
+# AI Lead CRM
 
 An internal CRM for a managed IT services business that took a lead from first contact to quote, client and invoice. An LLM agent scored every incoming lead, drafted a first reply, and auto-sent only the drafts that cleared a configurable confidence threshold; everything else waited in a human approval queue.
 
